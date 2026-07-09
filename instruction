@@ -1,0 +1,105 @@
+
+---
+
+### 📂 Ważne lokalizacje (Gdzie co jest?)
+
+| Co to jest? | Ścieżka | Opis |
+| --- | --- | --- |
+| **Kod źródłowy** | `~/CLionProjects/AudioKeepAlive/` | Twój katalog projektu w CLion (lub inna ścieżka, gdzie trzymasz projekt). |
+| **Plik wykonywalny (Binarka)** | `~/.local/bin/AudioKeepAlive` | Główny program, który systemd uruchamia w tle. |
+| **Konfiguracja usługi (Autostart)** | `~/.config/systemd/user/audiokeepalive.service` | Plik definiujący jak i kiedy usługa ma się uruchamiać. |
+| **Plik z logami programu** | `~/.local/share/AudioKeepAlive/log.txt` | Twój niestandardowy plik, do którego program zapisuje historię zdarzeń. |
+| **Reguła WirePlumber** *(opcjonalnie)* | `~/.config/wireplumber/wireplumber.conf.d/99-stop-easyeffects-suspension.conf` | Konfiguracja blokująca uśpienie EasyEffects. |
+
+---
+
+### 💻 Komendy Systemd (Zarządzanie usługą w tle)
+
+Wszystkie te komendy wykonujesz ze zwykłego konta użytkownika (**bez `sudo**`), ponieważ usługa działa w przestrzeni użytkownika (`--user`).
+
+* **Sprawdzenie statusu programu (Czy działa?):**
+```bash
+systemctl --user status audiokeepalive.service
+
+```
+
+
+* **Restartowanie programu:**
+```bash
+systemctl --user restart audiokeepalive.service
+
+```
+
+
+* **Zatrzymanie programu:**
+```bash
+systemctl --user stop audiokeepalive.service
+
+```
+
+
+* **Uruchomienie programu:**
+```bash
+systemctl --user start audiokeepalive.service
+
+```
+
+
+* **Wyłączenie autostartu:**
+```bash
+systemctl --user disable audiokeepalive.service
+
+```
+
+
+* **Przeładowanie konfiguracji (Użyj, gdy zmienisz coś w pliku `.service`):**
+```bash
+systemctl --user daemon-reload
+
+```
+
+
+
+---
+
+### 🔍 Komendy diagnostyczne i podgląd logów
+
+* **Podgląd logów systemowych w czasie rzeczywistym (Live):**
+```bash
+journalctl --user -u audiokeepalive.service -f
+
+```
+
+
+* **Szybki podgląd Twojego pliku logów:**
+```bash
+cat ~/.local/share/AudioKeepAlive/log.txt
+
+```
+
+
+* **Sprawdzenie połączeń audio w PipeWire (Kto gra do kogo):**
+```bash
+pw-link -I -l
+
+```
+
+
+*(Tutaj powinieneś widzieć połączenie `AudioKeepAlive` -> `EasyEffects`)*.
+
+---
+
+### 🚀 Jak zaktualizować program po zmianach w kodzie?
+
+Jeśli w przyszłości zmienisz coś w kodzie C++ w CLion i skompilujesz nową wersję, najszybsza ścieżka aktualizacji wygląda tak:
+
+```bash
+# 1. Kopiujesz nową binarkę w miejsce starej
+cp ~/CLionProjects/AudioKeepAlive/cmake-build-debug/AudioKeepAlive ~/.local/bin/
+
+# 2. Restartujesz usługę, aby załadowała nowy kod
+systemctl --user restart audiokeepalive.service
+
+```
+
+Zapisz sobie tę listę – w razie reinstalacji systemu lub jakichkolwiek modyfikacji postawisz ten system w 2 minuty! Powodzenia z bezawaryjnym audio!
